@@ -1,8 +1,38 @@
 import { mkdir, writeFile, readFile } from "fs/promises";
-import { homedir } from "os";
 import { join } from "path";
+import { cwd } from "process";
 
-const CACHE_DIR = join(homedir(), ".gql-ai");
+const CACHE_DIR = join(cwd(), ".gql-ai");
+
+export interface AuthConfig {
+  token?: string;
+  apiKey?: string;
+  headers?: Record<string, string>;
+}
+
+function buildHeaders(authConfig?: AuthConfig): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (!authConfig) {
+    return headers;
+  }
+
+  if (authConfig.headers) {
+    Object.assign(headers, authConfig.headers);
+  }
+
+  if (authConfig.token) {
+    headers["Authorization"] = `Bearer ${authConfig.token}`;
+  }
+
+  if (authConfig.apiKey) {
+    headers["X-API-Key"] = authConfig.apiKey;
+  }
+
+  return headers;
+}
 
 export interface GraphQLSchema {
   __schema: {
@@ -22,7 +52,7 @@ export interface GraphQLSchema {
   };
 }
 
-export async function fetchSchema(endpoint: string): Promise<GraphQLSchema> {
+export async function fetchSchema(endpoint: string, authConfig?: AuthConfig): Promise<GraphQLSchema> {
   const introspectionQuery = `
     query IntrospectionQuery {
       __schema {
@@ -50,9 +80,11 @@ export async function fetchSchema(endpoint: string): Promise<GraphQLSchema> {
     }
   `;
 
+  const headers = buildHeaders(authConfig);
+
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify({ query: introspectionQuery }),
   });
 
