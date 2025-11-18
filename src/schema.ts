@@ -10,7 +10,7 @@ export interface AuthConfig {
   headers?: Record<string, string>;
 }
 
-function buildHeaders(authConfig?: AuthConfig): Record<string, string> {
+export function buildHeaders(authConfig?: AuthConfig): Record<string, string> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };

@@ -14,21 +14,24 @@
 
 ⸻
 
-## Phase 2 – LLM Planning & Query Generation (MVP)
-- Implement a plan function using an AI model (structured JSON output).
-- Convert plan → GraphQL query + variables.
-- Validate query against schema and display errors.
-- CLI command: `gql-ai plan "user text"` → print plan + query.
+## Phase 2 – LLM Planning & Query Generation (MVP) ✅
+- Implement a plan function using an AI model (structured JSON output). ✅
+- Convert plan → GraphQL query + variables. ✅
+- Validate query against schema and display errors. ✅
+- CLI command: `gql-ai plan "user text"` → print plan + query. ✅
+- Implementation: Uses Vercel AI SDK with OpenAI (gpt-4.1 default, configurable)
+- Generates structured plans with operation type, fields, variables, and reasoning
+- Query validation checks operation existence in schema
 
 ⸻
 
-## Phase 3 – Execution Flow
-- Add command/flag to run the generated query:
+## Phase 3 – Execution Flow ✅
+- Add command/flag to run the generated query: ✅
   ```
   gql-ai run "user text"
   ```
-- Flow: text → plan → query → validate → execute → print result.
-- Basic output formats: pretty JSON, simple table for lists.
+- Flow: text → plan → query → validate → execute → print result. ✅
+- Basic output formats: pretty JSON, simple table for lists. ✅
 
 ⸻
 

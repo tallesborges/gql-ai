@@ -2,6 +2,8 @@
 import { Command } from "commander";
 import { schemaCommand } from "./src/commands/schema.js";
 import { configCommand } from "./src/commands/config.js";
+import { planCommand } from "./src/commands/plan.js";
+import { runCommand } from "./src/commands/run.js";
 
 const program = new Command();
 
@@ -12,5 +14,7 @@ program
 
 program.addCommand(configCommand);
 program.addCommand(schemaCommand);
+program.addCommand(planCommand);
+program.addCommand(runCommand);
 
 program.parse();

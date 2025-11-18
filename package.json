@@ -8,10 +8,13 @@
   },
   "private": true,
   "dependencies": {
+    "@ai-sdk/openai": "^2.0.68",
+    "ai": "^5.0.93",
     "commander": "^14.0.2"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/node": "^24.10.1"
   },
   "peerDependencies": {
     "typescript": "^5"
