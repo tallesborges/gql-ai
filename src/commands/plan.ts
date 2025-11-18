@@ -1,10 +1,6 @@
 import { Command } from "commander";
 import { openai } from "@ai-sdk/openai";
-import { generatePlan } from "../planner.js";
-import { buildGraphQLQuery } from "../query-builder.js";
-import { loadCachedSchema } from "../schema.js";
-import { summarizeSchema } from "../schema-summarizer.js";
-import { validateQuery } from "../query-validator.js";
+import { generateAndValidateQuery } from "../command-helpers.js";
 
 export const planCommand = new Command("plan")
   .description("Generate a GraphQL query plan from user text")
@@ -20,21 +16,14 @@ export const planCommand = new Command("plan")
       try {
         const schemaName = options?.schema || "default";
         const modelName = options?.model || "gpt-5-nano";
-
-        // Load cached schema
-        const schema = await loadCachedSchema(schemaName);
-        if (!schema) {
-          console.error(`✗ No cached schema found for "${schemaName}"`);
-          process.exit(1);
-        }
-
-        // Get the model
         const model = openai(modelName);
 
-        // Generate plan
         console.log(`Generating plan using ${modelName}...\n`);
-        const schemaDescription = summarizeSchema(schema);
-        const { plan } = await generatePlan(model, text, schemaDescription);
+        const { plan, query, validation } = await generateAndValidateQuery(
+          schemaName,
+          model,
+          text,
+        );
 
         // Display plan if requested
         if (options?.showPlan) {
@@ -43,23 +32,13 @@ export const planCommand = new Command("plan")
           console.log();
         }
 
-        // Build query from plan
-        const { query, variables } = buildGraphQLQuery(plan);
-
-        // Validate query against schema
-        const validation = validateQuery(
-          plan.operationName,
-          plan.fields,
-          schema,
-        );
-
         // Display results
         console.log("Generated Query:");
-        console.log(query);
+        console.log(query.query);
 
-        if (Object.keys(variables).length > 0) {
+        if (Object.keys(query.variables).length > 0) {
           console.log("\nVariables:");
-          console.log(JSON.stringify(variables, null, 2));
+          console.log(JSON.stringify(query.variables, null, 2));
         }
 
         // Show validation results

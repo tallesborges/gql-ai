@@ -1,10 +1,6 @@
 import { Command } from "commander";
 import { openai } from "@ai-sdk/openai";
-import { generatePlan } from "../planner.js";
-import { buildGraphQLQuery } from "../query-builder.js";
-import { loadCachedSchema } from "../schema.js";
-import { summarizeSchema } from "../schema-summarizer.js";
-import { validateQuery } from "../query-validator.js";
+import { generateAndValidateQuery } from "../command-helpers.js";
 import { executeQuery } from "../executor.js";
 import { getDefaultEndpoint, getEndpoint } from "../config.js";
 
@@ -24,13 +20,7 @@ export const runCommand = new Command("run")
       try {
         const schemaName = options?.schema || "default";
         const modelName = options?.model || "gpt-5-nano";
-
-        // Load cached schema
-        const schema = await loadCachedSchema(schemaName);
-        if (!schema) {
-          console.error(`✗ No cached schema found for "${schemaName}"`);
-          process.exit(1);
-        }
+        const model = openai(modelName);
 
         // Get endpoint
         let endpoint: string;
@@ -66,25 +56,18 @@ export const runCommand = new Command("run")
           };
         }
 
-        // Get the model
-        const model = openai(modelName);
-
-        // Generate plan
         console.log(`Generating plan using ${modelName}...\n`);
-        const schemaDescription = summarizeSchema(schema);
-        const { plan } = await generatePlan(model, text, schemaDescription);
+        const { plan, query, validation } = await generateAndValidateQuery(
+          schemaName,
+          model,
+          text,
+        );
 
         if (options?.showPlan) {
           console.log("Plan:");
           console.log(JSON.stringify(plan, null, 2));
           console.log();
         }
-
-        // Build query from plan
-        const { query, variables } = buildGraphQLQuery(plan);
-
-        // Validate query against schema
-        const validation = validateQuery(plan.operationName, plan.fields, schema);
 
         if (!validation.valid) {
           console.log("⚠ Validation Errors:");
@@ -104,15 +87,15 @@ export const runCommand = new Command("run")
 
         if (options?.showQuery) {
           console.log("Query:");
-          console.log(query);
+          console.log(query.query);
           console.log("\nVariables:");
-          console.log(JSON.stringify(variables, null, 2));
+          console.log(JSON.stringify(query.variables, null, 2));
           console.log();
         }
 
         // Execute query
         console.log(`Executing query on ${endpoint}...\n`);
-        const result = await executeQuery(endpoint, query, variables, authConfig);
+        const result = await executeQuery(endpoint, query.query, query.variables, authConfig);
 
         if (result.errors) {
           console.error("✗ GraphQL Errors:");
