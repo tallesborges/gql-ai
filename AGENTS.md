@@ -1,5 +1,31 @@
 # AGENTS.md
 
+## Build & Run Commands
+
+- `bun install` - Install dependencies
+- `bun run index.ts` - Run CLI directly
+- `bun run index.ts <command>` - Run specific command
+- No tests implemented yet (Phase 6 planned)
+
+## Architecture & Code Structure
+
+**Single-file entry point:** `index.ts` - CLI setup with Commander.js
+
+**Dependencies:** Commander.js, Vercel AI SDK, OpenAI
+
+**No database/storage:** Config and schema cached in `.gql-ai/` directory
+
+## Code Style & Conventions
+
+- **Language:** TypeScript (ESNext target, strict mode enabled)
+- **Module system:** ESM with `.js` extensions in imports
+- **Imports:** Use relative paths with `.js` extensions; sort into groups (node, local)
+- **Naming:** camelCase for functions/variables, PascalCase for types/interfaces
+- **Types:** Strict TS (`noUncheckedIndexedAccess: true`, `strict: true`)
+- **Error handling:** Return typed Results or throw descriptive errors
+- **Comments:** Document AI prompts and schema-related decisions
+- **CLI:** Use Commander.js patterns (Commands, Actions, Options)
+
 ## Core Principles: YAGNI + KISS for MVP
 
 **YAGNI (You Aren't Gonna Need It):**
