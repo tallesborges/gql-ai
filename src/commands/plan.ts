@@ -6,7 +6,7 @@ export const planCommand = new Command("plan")
   .description("Generate a GraphQL query plan from user text")
   .arguments("<text>")
   .option("-s, --schema <name>", "Schema name to use (default: default)")
-  .option("-m, --model <model>", "LLM model to use (default: gpt-5-nano)")
+  .option("-m, --model <model>", "LLM model to use (default: gpt-4.1-nano)")
   .option("--show-plan", "Show the plan before the query")
   .action(
     async (
@@ -15,7 +15,7 @@ export const planCommand = new Command("plan")
     ) => {
       try {
         const schemaName = options?.schema || "default";
-        const modelName = options?.model || "gpt-5-nano";
+        const modelName = options?.model || "gpt-4.1-nano";
         const model = openai(modelName);
 
         console.log(`Generating plan using ${modelName}...\n`);

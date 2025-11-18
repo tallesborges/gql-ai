@@ -7,7 +7,7 @@ export const runCommand = new Command("run")
   .description("Generate and execute a GraphQL query from user text")
   .arguments("<text>")
   .option("-s, --schema <name>", "Schema name to use (default: default)")
-  .option("-m, --model <model>", "LLM model to use (default: gpt-5-nano)")
+  .option("-m, --model <model>", "LLM model to use (default: gpt-4.1-nano)")
   .option("-e, --endpoint <name>", "Endpoint name or URL (default: default endpoint)")
   .option("--show-plan", "Show the plan before execution")
   .option("--show-query", "Show the query before execution")
@@ -18,7 +18,7 @@ export const runCommand = new Command("run")
     ) => {
       try {
         const schemaName = options?.schema || "default";
-        const modelName = options?.model || "gpt-5-nano";
+        const modelName = options?.model || "gpt-4.1-nano";
         const model = openai(modelName);
 
         const { endpoint, authConfig } = await resolveEndpoint(
