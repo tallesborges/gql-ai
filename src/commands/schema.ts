@@ -1,6 +1,6 @@
 import { Command } from "commander";
-import { fetchSchema, cacheSchema, loadCachedSchema, getSchemaCachePath, type AuthConfig } from "../schema.js";
-import { getEndpoint, getDefaultEndpoint } from "../config.js";
+import { fetchSchema, cacheSchema, loadCachedSchema, getSchemaCachePath } from "../schema.js";
+import { resolveEndpoint } from "../command-helpers.js";
 
 export const schemaCommand = new Command("schema")
   .description("Manage GraphQL schema introspection and caching");
@@ -10,39 +10,7 @@ schemaCommand
    .description("Fetch and cache schema from GraphQL endpoint (endpoint name or URL)")
    .action(async (endpoint?: string, name?: string) => {
      try {
-       let url: string;
-       let authConfig: AuthConfig = {};
-
-       if (!endpoint) {
-         // Try to use default endpoint
-         const defaultEndpoint = await getDefaultEndpoint();
-         if (!defaultEndpoint) {
-           console.error(`✗ Error: No endpoint specified and no default endpoint configured`);
-           process.exit(1);
-         }
-         url = defaultEndpoint.url;
-         authConfig = {
-           token: defaultEndpoint.token,
-           apiKey: defaultEndpoint.apiKey,
-           headers: defaultEndpoint.headers,
-         };
-       } else if (endpoint.startsWith("http://") || endpoint.startsWith("https://")) {
-         // It's a URL
-         url = endpoint;
-       } else {
-         // Try to load from config
-         const configEndpoint = await getEndpoint(endpoint);
-         if (!configEndpoint) {
-           console.error(`✗ Error: Endpoint "${endpoint}" not found in config`);
-           process.exit(1);
-         }
-         url = configEndpoint.url;
-         authConfig = {
-           token: configEndpoint.token,
-           apiKey: configEndpoint.apiKey,
-           headers: configEndpoint.headers,
-         };
-       }
+       const { endpoint: url, authConfig } = await resolveEndpoint(endpoint);
 
        const schemaName = name || "default";
        console.log(`Fetching schema from ${url}...`);
@@ -79,39 +47,7 @@ schemaCommand
    .description("Refresh cached schema from endpoint (endpoint name or URL)")
    .action(async (endpoint?: string, name?: string) => {
      try {
-       let url: string;
-       let authConfig: AuthConfig = {};
-
-       if (!endpoint) {
-         // Try to use default endpoint
-         const defaultEndpoint = await getDefaultEndpoint();
-         if (!defaultEndpoint) {
-           console.error(`✗ Error: No endpoint specified and no default endpoint configured`);
-           process.exit(1);
-         }
-         url = defaultEndpoint.url;
-         authConfig = {
-           token: defaultEndpoint.token,
-           apiKey: defaultEndpoint.apiKey,
-           headers: defaultEndpoint.headers,
-         };
-       } else if (endpoint.startsWith("http://") || endpoint.startsWith("https://")) {
-         // It's a URL
-         url = endpoint;
-       } else {
-         // Try to load from config
-         const configEndpoint = await getEndpoint(endpoint);
-         if (!configEndpoint) {
-           console.error(`✗ Error: Endpoint "${endpoint}" not found in config`);
-           process.exit(1);
-         }
-         url = configEndpoint.url;
-         authConfig = {
-           token: configEndpoint.token,
-           apiKey: configEndpoint.apiKey,
-           headers: configEndpoint.headers,
-         };
-       }
+       const { endpoint: url, authConfig } = await resolveEndpoint(endpoint);
 
        const schemaName = name || "default";
        console.log(`Refreshing schema from ${url}...`);

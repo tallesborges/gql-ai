@@ -1,8 +1,7 @@
 import { Command } from "commander";
 import { openai } from "@ai-sdk/openai";
-import { generateAndValidateQuery } from "../command-helpers.js";
+import { generateAndValidateQuery, resolveEndpoint } from "../command-helpers.js";
 import { executeQuery } from "../executor.js";
-import { getDefaultEndpoint, getEndpoint } from "../config.js";
 
 export const runCommand = new Command("run")
   .description("Generate and execute a GraphQL query from user text")
@@ -22,39 +21,9 @@ export const runCommand = new Command("run")
         const modelName = options?.model || "gpt-5-nano";
         const model = openai(modelName);
 
-        // Get endpoint
-        let endpoint: string;
-        let authConfig: any = {};
-
-        if (options?.endpoint) {
-          if (options.endpoint.startsWith("http://") || options.endpoint.startsWith("https://")) {
-            endpoint = options.endpoint;
-          } else {
-            const configEndpoint = await getEndpoint(options.endpoint);
-            if (!configEndpoint) {
-              console.error(`✗ Endpoint "${options.endpoint}" not found`);
-              process.exit(1);
-            }
-            endpoint = configEndpoint.url;
-            authConfig = {
-              token: configEndpoint.token,
-              apiKey: configEndpoint.apiKey,
-              headers: configEndpoint.headers,
-            };
-          }
-        } else {
-          const defaultEndpoint = await getDefaultEndpoint();
-          if (!defaultEndpoint) {
-            console.error(`✗ No endpoint specified and no default endpoint configured`);
-            process.exit(1);
-          }
-          endpoint = defaultEndpoint.url;
-          authConfig = {
-            token: defaultEndpoint.token,
-            apiKey: defaultEndpoint.apiKey,
-            headers: defaultEndpoint.headers,
-          };
-        }
+        const { endpoint, authConfig } = await resolveEndpoint(
+          options?.endpoint,
+        );
 
         console.log(`Generating plan using ${modelName}...\n`);
         const { plan, query, validation } = await generateAndValidateQuery(
@@ -108,7 +77,10 @@ export const runCommand = new Command("run")
         console.log("Result:");
         console.log(JSON.stringify(result.data, null, 2));
       } catch (error) {
-        console.error(`✗ Error:`, error instanceof Error ? error.message : error);
+        console.error(
+          `✗ Error:`,
+          error instanceof Error ? error.message : error,
+        );
         process.exit(1);
       }
     },
