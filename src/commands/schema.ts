@@ -1,6 +1,6 @@
 import { Command } from "commander";
-import { fetchSchema, cacheSchema, loadCachedSchema, getSchemaCachePath } from "../schema.js";
-import { resolveEndpoint } from "../command-helpers.js";
+import { fetchSchema, cacheSchema, loadCachedSchema, getSchemaCachePath } from "../graphql/schema.js";
+import { resolveEndpoint } from "../utils/command-helpers.js";
 
 export const schemaCommand = new Command("schema")
   .description("Manage GraphQL schema introspection and caching");

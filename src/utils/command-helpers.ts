@@ -1,14 +1,14 @@
 import type { LanguageModel } from "ai";
-import { generatePlan } from "./planner.js";
-import { buildGraphQLQuery } from "./query-builder.js";
-import { loadCachedSchema } from "./schema.js";
-import { summarizeSchema } from "./schema-summarizer.js";
-import { validateQuery } from "./query-validator.js";
+import { generatePlan } from "../ai/planner.js";
+import { buildGraphQLQuery } from "../graphql/query-builder.js";
+import { loadCachedSchema } from "../graphql/schema.js";
+import { summarizeSchema } from "../ai/schema-summarizer.js";
+import { validateQuery } from "../graphql/query-validator.js";
 import { getDefaultEndpoint, getEndpoint } from "./config.js";
-import type { QueryPlan } from "./planner.js";
-import type { GeneratedQuery } from "./query-builder.js";
-import type { ValidationResult } from "./query-validator.js";
-import type { AuthConfig } from "./schema.js";
+import type { QueryPlan } from "../ai/planner.js";
+import type { GeneratedQuery } from "../graphql/query-builder.js";
+import type { ValidationResult } from "../graphql/query-validator.js";
+import type { AuthConfig } from "../graphql/schema.js";
 
 export interface QueryGenerationResult {
   plan: QueryPlan;

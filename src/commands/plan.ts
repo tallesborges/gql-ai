@@ -1,7 +1,7 @@
 import { Command } from "commander";
 import { openai } from "@ai-sdk/openai";
-import { generateAndValidateQuery } from "../command-helpers.js";
-import { DEFAULT_MODEL, DEFAULT_SCHEMA } from "../constants.js";
+import { generateAndValidateQuery } from "../utils/command-helpers.js";
+import { DEFAULT_MODEL, DEFAULT_SCHEMA } from "../utils/constants.js";
 
 export const planCommand = new Command("plan")
   .description("Generate a GraphQL query plan from user text")

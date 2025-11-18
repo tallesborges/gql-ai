@@ -6,7 +6,7 @@ import {
   listEndpoints,
   getConfigPath,
   loadConfig,
-} from "../config.js";
+} from "../utils/config.js";
 
 export const configCommand = new Command("config")
   .description("Manage endpoint configurations");

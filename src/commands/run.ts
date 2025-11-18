@@ -1,8 +1,8 @@
 import { Command } from "commander";
 import { openai } from "@ai-sdk/openai";
-import { generateAndValidateQuery, resolveEndpoint } from "../command-helpers.js";
-import { executeQuery } from "../executor.js";
-import { DEFAULT_MODEL, DEFAULT_SCHEMA } from "../constants.js";
+import { generateAndValidateQuery, resolveEndpoint } from "../utils/command-helpers.js";
+import { executeQuery } from "../graphql/executor.js";
+import { DEFAULT_MODEL, DEFAULT_SCHEMA } from "../utils/constants.js";
 
 export const runCommand = new Command("run")
   .description("Generate and execute a GraphQL query from user text")

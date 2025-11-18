@@ -1,4 +1,4 @@
-import type { QueryPlan } from "./planner.js";
+import type { QueryPlan } from "../ai/planner.js";
 
 export interface GeneratedQuery {
   query: string;

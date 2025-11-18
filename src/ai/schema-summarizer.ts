@@ -1,4 +1,4 @@
-import type { GraphQLSchema } from "./schema.js";
+import type { GraphQLSchema } from "../graphql/schema.js";
 
 export function summarizeSchema(schema: GraphQLSchema): string {
   const { types, queryType, mutationType, subscriptionType } = schema.__schema;
