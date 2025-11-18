@@ -2,12 +2,13 @@ import { Command } from "commander";
 import { openai } from "@ai-sdk/openai";
 import { generateAndValidateQuery, resolveEndpoint } from "../command-helpers.js";
 import { executeQuery } from "../executor.js";
+import { DEFAULT_MODEL, DEFAULT_SCHEMA } from "../constants.js";
 
 export const runCommand = new Command("run")
   .description("Generate and execute a GraphQL query from user text")
   .arguments("<text>")
   .option("-s, --schema <name>", "Schema name to use (default: default)")
-  .option("-m, --model <model>", "LLM model to use (default: gpt-4.1-nano)")
+  .option("-m, --model <model>", `LLM model to use (default: ${DEFAULT_MODEL})`)
   .option("-e, --endpoint <name>", "Endpoint name or URL (default: default endpoint)")
   .option("--show-plan", "Show the plan before execution")
   .option("--show-query", "Show the query before execution")
@@ -17,8 +18,8 @@ export const runCommand = new Command("run")
       options?: { schema?: string; model?: string; endpoint?: string; showPlan?: boolean; showQuery?: boolean },
     ) => {
       try {
-        const schemaName = options?.schema || "default";
-        const modelName = options?.model || "gpt-4.1-nano";
+        const schemaName = options?.schema || DEFAULT_SCHEMA;
+        const modelName = options?.model || DEFAULT_MODEL;
         const model = openai(modelName);
 
         const { endpoint, authConfig } = await resolveEndpoint(

@@ -1,12 +1,13 @@
 import { Command } from "commander";
 import { openai } from "@ai-sdk/openai";
 import { generateAndValidateQuery } from "../command-helpers.js";
+import { DEFAULT_MODEL, DEFAULT_SCHEMA } from "../constants.js";
 
 export const planCommand = new Command("plan")
   .description("Generate a GraphQL query plan from user text")
   .arguments("<text>")
   .option("-s, --schema <name>", "Schema name to use (default: default)")
-  .option("-m, --model <model>", "LLM model to use (default: gpt-4.1-nano)")
+  .option("-m, --model <model>", `LLM model to use (default: ${DEFAULT_MODEL})`)
   .option("--show-plan", "Show the plan before the query")
   .action(
     async (
@@ -14,8 +15,8 @@ export const planCommand = new Command("plan")
       options?: { schema?: string; model?: string; showPlan?: boolean },
     ) => {
       try {
-        const schemaName = options?.schema || "default";
-        const modelName = options?.model || "gpt-4.1-nano";
+        const schemaName = options?.schema || DEFAULT_SCHEMA;
+        const modelName = options?.model || DEFAULT_MODEL;
         const model = openai(modelName);
 
         console.log(`Generating plan using ${modelName}...\n`);
